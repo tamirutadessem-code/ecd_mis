@@ -1,0 +1,110 @@
+version: '3.8'
+
+services:
+  # --- API GATEWAY ---
+  api-gateway:
+    build: ./services/api-gateway
+    ports:
+      - "3000:3000"
+    environment:
+      - AUTH_SERVICE_URL=http://auth-service:3001
+      - CHILD_SERVICE_URL=http://child-service:3002
+      - CENTER_SERVICE_URL=http://center-service:3003
+      - ASSESSMENT_SERVICE_URL=http://assessment-service:3004
+    depends_on:
+      - auth-service
+      - child-service
+      - center-service
+      - assessment-service
+
+  # --- AUTH SERVICE ---
+  auth-service:
+    build: ./services/auth-service
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - DB_HOST=postgres-auth
+      - DB_USER=postgres
+      - DB_PASS=password
+      - DB_NAME=auth_db
+    depends_on:
+      - postgres-auth
+
+  postgres-auth:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: auth_db
+    ports:
+      - "5433:5432"
+
+  # --- CHILD SERVICE ---
+  child-service:
+    build: ./services/child-service
+    ports:
+      - "3002:3002"
+    environment:
+      - PORT=3002
+      - DB_HOST=postgres-child
+      - DB_USER=postgres
+      - DB_PASS=password
+      - DB_NAME=child_db
+    depends_on:
+      - postgres-child
+
+  postgres-child:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: child_db
+    ports:
+      - "5434:5432"
+
+  # --- CENTER SERVICE ---
+  center-service:
+    build: ./services/center-service
+    ports:
+      - "3003:3003"
+    environment:
+      - PORT=3003
+      - DB_HOST=postgres-center
+      - DB_USER=postgres
+      - DB_PASS=password
+      - DB_NAME=center_db
+    depends_on:
+      - postgres-center
+
+  postgres-center:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: center_db
+    ports:
+      - "5435:5432"
+
+  # --- ASSESSMENT SERVICE ---
+  assessment-service:
+    build: ./services/assessment-service
+    ports:
+      - "3004:3004"
+    environment:
+      - PORT=3004
+      - DB_HOST=postgres-assessment
+      - DB_USER=postgres
+      - DB_PASS=password
+      - DB_NAME=assessment_db
+    depends_on:
+      - postgres-assessment
+
+  postgres-assessment:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: assessment_db
+    ports:
+      - "5436:5432"
