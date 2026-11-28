@@ -1,0 +1,5 @@
+# Node / React / Vue / Next.js
+node_modules/
+dist/
+build/
+.next/
